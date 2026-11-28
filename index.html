@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTM Container Audit</title>
+  <meta name="description" content="Upload a Google Tag Manager container export and get a list of broken, unused, duplicate and outdated tags, triggers and variables. Free, runs in your browser.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>GTM Container Audit</h1>
+    <p>Upload a Google Tag Manager container export and get a clear list of tags that never fire, duplicate GA4 tags, old Universal Analytics tags, missing consent settings, and unused triggers and variables.</p>
+  </header>
+
+  <section class="card">
+    <h2>Upload your container</h2>
+    <p style="margin:0 0 12px;color:var(--ink-2);font-size:14px">In GTM go to Admin, then Export Container, and choose the live version.</p>
+    <input type="file" id="file" accept=".json,application/json">
+    <button id="sample" class="secondary">Try the sample container</button>
+    <p class="privacy">The file is read in your browser and never uploaded.</p>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <h2 id="title"></h2>
+    <div class="summary" id="summary"></div>
+    <p id="types" style="font-size:14px;color:var(--ink-2);margin:0 0 16px"></p>
+    <table>
+      <thead><tr><th>Status</th><th>Type</th><th>Name</th><th>Finding</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Built by <a href="https://jobairmahmud.com/">Jobair Mahmud</a>, GA4 and server-side tracking consultant. Need someone to fix what this finds? <a href="https://jobairmahmud.com/tracking-audit/">Book a tracking audit</a>.<br>
+    <a href="https://github.com/Jobairmahmud/gtm-container-audit">Source on GitHub</a>
+  </footer>
+</main>
+<script src="audit.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function show(text) {
+    let r;
+    try { r = GTMAudit.audit(text); } catch (e) { alert(e.message); return; }
+    const errors = r.findings.filter((f) => f.level === 'bad').length;
+    $('title').textContent = r.container;
+    $('summary').innerHTML = [['tags', r.counts.tags], ['triggers', r.counts.triggers], ['variables', r.counts.variables], ['errors', errors], ['warnings', r.findings.length - errors]]
+      .map(([l, n]) => `<div><strong>${n}</strong>${l}</div>`).join('');
+    $('types').textContent = 'Tag types: ' + Object.entries(r.typeCounts).map(([t, n]) => `${t} ${n}`).join(' · ');
+    $('rows').innerHTML = r.findings.length
+      ? r.findings.map((f) => `<tr><td><span class="tag ${f.level}">${f.level === 'bad' ? 'Error' : 'Warning'}</span></td><td>${f.area}</td><td>${esc(f.name)}</td><td>${esc(f.msg)}</td></tr>`).join('')
+      : '<tr><td colspan="4"><span class="tag ok">OK</span> No issues found</td></tr>';
+    $('result').hidden = false;
+  }
+  $('file').addEventListener('change', (e) => e.target.files[0]?.text().then(show));
+  $('sample').addEventListener('click', () => fetch('sample-container.json').then((r) => r.text()).then(show));
+</script>
+</body>
+</html>

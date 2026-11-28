@@ -1,0 +1,23 @@
+{
+  "exportFormatVersion": 2,
+  "containerVersion": {
+    "container": { "publicId": "GTM-DEMO123", "name": "Demo shop" },
+    "tag": [
+      { "name": "GA4 - Google tag", "type": "googtag", "parameter": [{ "key": "tagId", "value": "G-DEMO12345" }], "firingTriggerId": ["2147479572"], "consentSettings": { "consentStatus": "notNeeded" } },
+      { "name": "GA4 - Config (old)", "type": "gaawc", "parameter": [{ "key": "measurementId", "value": "G-DEMO12345" }], "firingTriggerId": ["2147479553"] },
+      { "name": "GA4 - purchase", "type": "gaawe", "parameter": [{ "key": "eventName", "value": "purchase" }, { "key": "eventParameters", "value": "{{DLV - ecommerce.value}}" }], "firingTriggerId": ["10"], "consentSettings": { "consentStatus": "needed" } },
+      { "name": "UA - Pageview", "type": "ua", "firingTriggerId": ["2147479553"] },
+      { "name": "Meta Pixel - base", "type": "html", "parameter": [{ "key": "html", "value": "<script>fbq('init','123');fbq('track','PageView');</script>" }], "firingTriggerId": ["2147479553"] },
+      { "name": "Hotjar - test", "type": "html", "parameter": [{ "key": "html", "value": "<script>/* test */</script>" }], "paused": true, "firingTriggerId": ["2147479553"] },
+      { "name": "Google Ads - lead", "type": "awct", "firingTriggerId": [] }
+    ],
+    "trigger": [
+      { "triggerId": "10", "name": "CE - purchase", "type": "customEvent" },
+      { "triggerId": "11", "name": "Click - old button", "type": "click" }
+    ],
+    "variable": [
+      { "name": "DLV - ecommerce.value", "type": "v", "parameter": [{ "key": "name", "value": "ecommerce.value" }] },
+      { "name": "DLV - unused", "type": "v", "parameter": [{ "key": "name", "value": "old_value" }] }
+    ]
+  }
+}
